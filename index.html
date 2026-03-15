@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>My Stock Portfolio</title>
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #FCE4EC;  /* soft pink */
+        padding: 20px;
+        color: #4A148C;       /* dark purple text */
+    }
+
+    h1 {
+        color: #6A1B9A;       /* deep purple */
+        text-align: center;
+    }
+
+    a, button {
+        background: #7E57C2;  /* purple buttons */
+        color: white;
+        padding: 6px 12px;
+        text-decoration: none;
+        border-radius: 6px;
+        border: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    a:hover, button:hover {
+        background: #6A1B9A;  /* darker purple */
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 10px;
+    }
+
+    th {
+        background: #E1BEE7;  /* light purple header */
+        padding: 10px;
+        border-bottom: 2px solid #CE93D8;
+    }
+
+    td {
+        border: 1px solid #E1BEE7;
+        padding: 8px;
+        text-align: center;
+    }
+
+    .profit {
+        color: green;
+        font-weight: bold;
+    }
+
+    .loss {
+        color: red;
+        font-weight: bold;
+    }
+
+    .actions {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+    }
+
+    .summary {
+        margin-top: 15px;
+        font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>My Stock Portfolio</h1>
+
+  <p style="text-align:center;">
+    <a href="{{ url_for('add') }}">➕ Add New Stock</a>
+  </p>
+
+  <table>
+    <tr>
+      {% for col in columns %}
+        <th>{{ col }}</th>
+      {% endfor %}
+      <th>Actions</th>
+    </tr>
+
+    {% for row in rows %}
+      <tr>
+        {% for col in columns %}
+          {% if col == "Profit/Loss" %}
+            <td class="{{ 'profit' if row[col] > 0 else 'loss' }}">
+              ${{ "%.2f"|format(row[col]) }}
+            </td>
+          {% elif col in ["Amount Invested", "Purchase Price/Share", "Current Price"] %}
+            <td>
+              ${{ "%.2f"|format(row[col]) }}
+            </td>
+          {% else %}
+            <td>{{ row[col] }}</td>
+          {% endif %}
+        {% endfor %}
+
+        <td class="actions">
+          <a href="{{ url_for('edit', row_id=row['id']) }}">Edit</a>
+          <form action="{{ url_for('delete', row_id=row['id']) }}" method="post" style="display:inline;">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <div class="summary">
+    <p><strong>Total Amount Invested:</strong>
+      ${{ "%.2f"|format(total_invested) }}
+    </p>
+    <p><strong>Total Profit/Loss:</strong>
+      <span class="{{ 'profit' if total_profit > 0 else 'loss' }}">
+        ${{ "%.2f"|format(total_profit) }}
+      </span>
+    </p>
+  </div>
+</body>
+</html>
